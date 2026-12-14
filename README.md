@@ -41,4 +41,4 @@ Run `pnpm build` and publish `out/` at the root of a static host. Enable directo
 
 ## Content scope
 
-The guides reflect the SAMA Devnet frontend at revision `c9d00b8`. Check the source modules for orders, rebalance, Circles and the indexer when updating the examples. The API pages cover read endpoints. They make no live requests from the docs site.
+The guides cover the SAMA Devnet frontend. AI Circle matching appears in revision `c9d00b8`, and the Home trading volume summary appears in `1fadbcd`. These features are available in different builds. Check the source modules for orders, rebalance, Circles and the indexer when updating the examples. The API pages cover read endpoints. They make no live requests from the docs site.
