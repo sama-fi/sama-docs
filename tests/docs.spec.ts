@@ -51,6 +51,33 @@ test("keyboard search reaches a section, handles no matches and closes", async (
   await expect(input).toBeHidden();
 });
 
+test("sidebar labels fit on one line on desktop and mobile", async ({ page }) => {
+  await page.setViewportSize({ width: 801, height: 820 });
+  await page.goto("/");
+  await page.evaluate(() => document.fonts.ready);
+  const sidebar = page.locator(".sidebar");
+  const link = sidebar.getByRole("link", { name: "Matching", exact: true });
+  await link.click();
+  await expect(link).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("How matching works");
+
+  for (const surface of [sidebar, page.getByRole("dialog", { name: "Menu" })]) {
+    if (surface !== sidebar) {
+      await page.setViewportSize({ width: 320, height: 720 });
+      await page.getByRole("button", { name: "Open menu" }).click();
+    }
+    const labels = await surface.locator(".sidebar-label").evaluateAll((items) =>
+      items.map((label) => ({
+        text: label.textContent,
+        clipped: label.scrollWidth > label.clientWidth,
+        wrapped: label.clientHeight > Math.ceil(Number.parseFloat(getComputedStyle(label).lineHeight)),
+      })),
+    );
+    expect(labels).toHaveLength(14);
+    expect(labels.filter(({ clipped, wrapped }) => clipped || wrapped)).toEqual([]);
+  }
+});
+
 test("mobile reader can navigate, persist a theme and copy Markdown", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.setViewportSize({ width: 390, height: 844 });
@@ -62,6 +89,44 @@ test("mobile reader can navigate, persist a theme and copy Markdown", async ({ p
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await page.getByRole("button", { name: "Copy page" }).click();
+  await expect(page.getByRole("button", { name: "Copied" })).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain("# Get help");
+});
+
+test("page actions expose the current article and support keyboard navigation", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.goto("/help/");
+  const trigger = page.getByRole("button", { name: "Page actions" });
+  const menu = page.getByRole("menu", { name: "Page actions" });
+  await trigger.press("ArrowDown");
+  await expect(menu.getByRole("menuitem", { name: "Copy as Markdown" })).toBeFocused();
+  const bounds = await menu.boundingBox();
+  expect(bounds!.x).toBeGreaterThanOrEqual(0);
+  expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(320);
+
+  for (const [name, destination, parameter] of [
+    ["Claude", "https://claude.ai/new", "q"],
+    ["ChatGPT", "https://chatgpt.com/", "prompt"],
+    ["Codex", "codex://threads/new", "prompt"],
+  ]) {
+    const item = menu.getByRole("menuitem", { name: `Open in ${name}` });
+    const href = await item.getAttribute("href");
+    const [base, query] = href!.split("?");
+    expect(base).toBe(destination);
+    expect(new URLSearchParams(query).get(parameter)).toContain("# Get help");
+    await expect.poll(() => item.locator("img").evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+  }
+
+  await page.keyboard.press("End");
+  await expect(menu.getByRole("menuitem", { name: "Open in Codex" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeHidden();
+  await expect(trigger).toBeFocused();
+
+  await trigger.press("Enter");
+  await menu.getByRole("menuitem", { name: "Copy as Markdown" }).press("Enter");
+  await expect(menu).toBeHidden();
   await expect(page.getByRole("button", { name: "Copied" })).toBeVisible();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toContain("# Get help");
 });

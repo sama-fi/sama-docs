@@ -14,8 +14,19 @@ const sections = [
   ["Support", ["help"]],
 ] as const;
 
+const navigationLabels: Partial<Record<string, string>> = {
+  wallet: "Wallet",
+  rebalance: "Rebalance",
+  activity: "Activity",
+  matching: "Matching",
+  orders: "Orders",
+};
+
 function readDoc(slug: string, group: string) {
-  const markdown = readFileSync(`content/${slug}.md`, "utf8").replaceAll("{{app}}", appUrl).trim();
+  const markdown = readFileSync(`content/${slug}.md`, "utf8")
+    .replaceAll("\r\n", "\n")
+    .replaceAll("{{app}}", appUrl)
+    .trim();
   const [heading, summary, ...body] = markdown.split(/\n\n+/);
   const title = heading.replace(/^# /, "");
   const href = slug === "introduction" ? "/" : `/${slug}/`;
@@ -54,7 +65,9 @@ function readDoc(slug: string, group: string) {
 export const pages = sections.flatMap(([group, slugs]) => slugs.map((slug) => readDoc(slug, group)));
 export const navigation = sections.map(([group]) => ({
   group,
-  links: pages.filter((p) => p.group === group).map(({ slug, title, href }) => ({ slug, title, href })),
+  links: pages
+    .filter((page) => page.group === group)
+    .map(({ slug, title, href }) => ({ slug, href, label: navigationLabels[slug] ?? title })),
 }));
 export const searchIndex = pages.flatMap((page) => page.search);
 export type SearchEntry = (typeof searchIndex)[number];

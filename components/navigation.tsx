@@ -3,47 +3,14 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef } from "react";
-import {
-  Activity,
-  ArrowLeftRight,
-  ArrowUpRight,
-  BookOpen,
-  ChartNoAxesCombined,
-  CircleHelp,
-  ChartPie,
-  CodeXml,
-  Database,
-  FileClock,
-  Merge,
-  Menu,
-  Moon,
-  Orbit,
-  Rocket,
-  Sun,
-  Terminal,
-  Wallet,
-  X,
-  type LucideIcon,
-} from "lucide-react";
+import { ArrowUpRight, Menu, Moon, Sun, X } from "lucide-react";
 import type { Navigation, SearchEntry } from "@/lib/docs";
 import { Search } from "./search";
 
-const icons: Record<string, LucideIcon> = {
-  introduction: BookOpen,
-  quickstart: Rocket,
-  wallet: Wallet,
-  markets: ChartNoAxesCombined,
-  swap: ArrowLeftRight,
-  rebalance: ChartPie,
-  circles: Orbit,
-  activity: Activity,
-  matching: Merge,
-  orders: FileClock,
-  setup: Terminal,
-  api: CodeXml,
-  indexer: Database,
-  help: CircleHelp,
-};
+const sidebarIcons = new Set([
+  "introduction", "quickstart", "wallet", "markets", "swap", "rebalance", "circles",
+  "activity", "matching", "orders", "setup", "api", "indexer", "help",
+]);
 
 export function Sidebar({ navigation, close }: { navigation: Navigation; close?: () => void }) {
   const current = usePathname().replace(/\/$/, "");
@@ -52,20 +19,19 @@ export function Sidebar({ navigation, close }: { navigation: Navigation; close?:
       {navigation.map(({ group, links }) => (
         <div className="group" key={group}>
           <h2>{group}</h2>
-          {links.map(({ slug, href, title }) => {
-            const Icon = icons[slug] ?? BookOpen;
-            return (
-              <Link
-                key={slug}
-                href={href}
-                aria-current={current === href.slice(0, -1) ? "page" : undefined}
-                onClick={close}
-              >
-                <Icon size={17} />
-                {title}
-              </Link>
-            );
-          })}
+          {links.map(({ slug, href, label }) => (
+            <Link
+              key={slug}
+              href={href}
+              aria-current={current === href.slice(0, -1) ? "page" : undefined}
+              onClick={close}
+            >
+              <svg className="sidebar-icon" width={18} height={18} viewBox="0 0 24 24" aria-hidden="true">
+                <use href={`/navigation-icons.svg#${sidebarIcons.has(slug) ? slug : "introduction"}`} />
+              </svg>
+              <span className="sidebar-label">{label}</span>
+            </Link>
+          ))}
         </div>
       ))}
     </nav>
