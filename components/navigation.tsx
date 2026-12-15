@@ -7,10 +7,32 @@ import { ArrowUpRight, Menu, Moon, Sun, X } from "lucide-react";
 import type { Navigation, SearchEntry } from "@/lib/docs";
 import { Search } from "./search";
 
-const sidebarIcons = new Set([
+/** Slugs with their own glyph in navigation-icons.svg; newer guides borrow the closest one. */
+const ownIcons = new Set([
   "introduction", "quickstart", "wallet", "markets", "swap", "rebalance", "circles",
   "activity", "matching", "orders", "setup", "api", "indexer", "help",
 ]);
+const borrowed: Record<string, string> = {
+  "why-sama": "introduction",
+  "smart-advice": "rebalance",
+  rounds: "activity",
+  settlement: "orders",
+  leftovers: "swap",
+  assets: "markets",
+  security: "wallet",
+  verification: "matching",
+  architecture: "setup",
+  solana: "setup",
+  coingecko: "markets",
+  roadmap: "activity",
+  contract: "api",
+  signing: "orders",
+  glossary: "introduction",
+  faq: "help",
+  limitations: "help",
+  brand: "circles",
+};
+const iconFor = (slug: string) => (ownIcons.has(slug) ? slug : (borrowed[slug] ?? "introduction"));
 
 export function Sidebar({ navigation, close }: { navigation: Navigation; close?: () => void }) {
   const current = usePathname().replace(/\/$/, "");
@@ -27,7 +49,7 @@ export function Sidebar({ navigation, close }: { navigation: Navigation; close?:
               onClick={close}
             >
               <svg className="sidebar-icon" width={18} height={18} viewBox="0 0 24 24" aria-hidden="true">
-                <use href={`/navigation-icons.svg#${sidebarIcons.has(slug) ? slug : "introduction"}`} />
+                <use href={`/navigation-icons.svg#${iconFor(slug)}`} />
               </svg>
               <span className="sidebar-label">{label}</span>
             </Link>

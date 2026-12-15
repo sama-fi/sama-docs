@@ -5,14 +5,14 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: { default: "SAMA Docs", template: "%s · SAMA Docs" },
-  description: "User guides and developer documentation for SAMA on Solana Devnet.",
+  description: "Don't swap alone. User guides and developer documentation for SAMA on Solana Devnet.",
 };
 
-const themeScript = `try { if(localStorage.getItem("theme") === "dark") document.documentElement.dataset.theme = "dark" } catch {}`;
+const themeScript = `try { if(localStorage.getItem("theme") === "light") document.documentElement.dataset.theme = "light" } catch {}`;
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" data-theme="dark" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>

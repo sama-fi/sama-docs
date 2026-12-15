@@ -7,10 +7,13 @@ export const appUrl = (
 ).replace(/\/$/, "");
 
 const sections = [
-  ["Getting started", ["introduction", "quickstart", "wallet"]],
-  ["Using SAMA", ["markets", "swap", "rebalance", "circles", "activity"]],
-  ["Protocol", ["matching", "orders"]],
-  ["Developers", ["setup", "api", "indexer"]],
+  ["Getting started", ["introduction", "why-sama", "quickstart", "wallet"]],
+  ["Using SAMA", ["markets", "swap", "rebalance", "smart-advice", "circles", "activity"]],
+  ["Concepts", ["matching", "rounds", "orders", "settlement", "leftovers", "assets"]],
+  ["Security", ["security", "verification"]],
+  ["Developers", ["architecture", "solana", "coingecko", "setup", "api", "indexer", "contract", "signing"]],
+  ["Reference", ["glossary", "faq", "limitations", "roadmap"]],
+  ["Brand", ["brand"]],
   ["Support", ["help"]],
 ] as const;
 
@@ -20,6 +23,24 @@ const navigationLabels: Partial<Record<string, string>> = {
   activity: "Activity",
   matching: "Matching",
   orders: "Orders",
+  "why-sama": "Why SAMA",
+  "smart-advice": "Smart advice",
+  rounds: "Rounds",
+  settlement: "Settlement",
+  leftovers: "Leftovers",
+  assets: "Assets",
+  architecture: "Architecture",
+  solana: "Solana",
+  coingecko: "CoinGecko data",
+  roadmap: "Roadmap",
+  contract: "Program",
+  signing: "Signing",
+  glossary: "Glossary",
+  faq: "FAQ",
+  limitations: "Limits",
+  security: "Security",
+  verification: "Verification",
+  brand: "Brand kit",
 };
 
 function readDoc(slug: string, group: string) {

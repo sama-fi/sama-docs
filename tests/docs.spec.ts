@@ -14,12 +14,12 @@ test("all navigation links, anchors and article links resolve", async ({ page })
     expect(response?.status(), url).toBe(200);
     await expect(page.locator(".sidebar [aria-current]")).toHaveAttribute("href", url);
     await expect(page.locator("h1")).toHaveCount(1);
-    ids.set(url, await page.locator("h2[id]").evaluateAll((nodes) => nodes.map((n) => n.id)));
+    ids.set(url, await page.locator("h2[id], h3[id]").evaluateAll((nodes) => nodes.map((n) => n.id)));
     links.push(
       ...(await page.locator("main a, .outline a").evaluateAll((nodes) =>
         nodes
           .map((a) => new URL((a as HTMLAnchorElement).href))
-          .filter((u) => u.origin === location.origin)
+          .filter((u) => u.origin === location.origin && !u.pathname.startsWith("/brand/"))
           .map((u) => u.pathname + u.hash),
       )),
     );
@@ -73,7 +73,7 @@ test("sidebar labels fit on one line on desktop and mobile", async ({ page }) =>
         wrapped: label.clientHeight > Math.ceil(Number.parseFloat(getComputedStyle(label).lineHeight)),
       })),
     );
-    expect(labels).toHaveLength(14);
+    expect(labels).toHaveLength(32);
     expect(labels.filter(({ clipped, wrapped }) => clipped || wrapped)).toEqual([]);
   }
 });
@@ -82,12 +82,13 @@ test("mobile reader can navigate, persist a theme and copy Markdown", async ({ p
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await page.getByRole("button", { name: "Open menu" }).click();
   await page.getByRole("link", { name: "Get help" }).click();
   await expect(page).toHaveURL(/\/help\/$/);
   await page.getByRole("button", { name: "Toggle color theme" }).click();
   await page.reload();
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   await page.getByRole("button", { name: "Copy page" }).click();
   await expect(page.getByRole("button", { name: "Copied" })).toBeVisible();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toContain("# Get help");

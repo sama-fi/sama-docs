@@ -1,20 +1,32 @@
 # Circles
 
-A Circle groups activity for a pair of tokens. Use it to see past matches or to look for someone interested in a reverse swap.
+A Circle groups activity for a pair of tokens. Use it to see which pairs people swap, how much matched and who is active.
 
 ## Explore a pair
 
-Open [Circles]({{app}}/circles), find a pair and select it. Look at the latest matches and the tokens involved. Past volume describes completed activity. It cannot tell you whether a new order will fill.
+Open [Circles]({{app}}/circles), find a pair and select it. Look at the latest matches, the tokens involved and the 24-hour figures. Past volume describes completed activity. It cannot tell you whether a new order will fill.
 
-## Find a partner
+A Circle shows:
 
-Some Devnet builds include **AI Circle matching**. The search opens when an asset drifts more than five percentage points from target or a quarterly review is due.
+- **Matched volume** in USD over the last 24 hours.
+- **Swaps**, the number of fills, and **people**, the wallets involved.
+- **Recent matches** with their amounts and times.
+- **A chart** of the pair.
 
-1. Select **Analyze my allocation**. SAMA uses portfolio weights, available gain estimates and market data to suggest a pair.
-2. Review the direction and maximum amount. If the target has changed, refresh the analysis.
-3. Select **Find a partner** and review the wallet message. Signing it starts a five-minute search. Both participants can see the pair and shared amount.
-4. Keep the app open. Use **Stop search** to end the search early.
+## Read volume with care
 
-## Review the swap
+> **Note** On Devnet, test agents trade in many Circles so that rounds are not empty. Test agents may be part of the volume shown for a Circle. Do not read it as organic demand or proof of liquidity. See [Limits](/limitations/#what-you-should-know-before-trusting-a-number).
 
-When a potential partner appears, choose **Review swap**. Each participant decides independently whether to submit a swap. The search message only registers interest. A swap requires a separate transaction signature and still goes through [matching](/matching/).
+The top Circles are usually the ones where agents are most active.
+
+## Circles in Smart advice
+
+Ask Smart advice for "Top Circles", or for the Circles of one token ("circles for NVDAx"), and it shows the busiest ones with a link to each. The price card for a token also lists the pairs people swap it in. See [Smart advice](/smart-advice/).
+
+## Circles and matching
+
+A **Circle** describes a pair. A **ring** describes the set of orders that settle together, potentially across several Circles. A single ring of three wallets touches three Circles, one for each adjacent pair. See [How matching works](/matching/#rings).
+
+## Read Circles from the API
+
+The indexer serves the list of Circles and the detail of each pair. See [Indexer](/indexer/#look-up-a-wallet).

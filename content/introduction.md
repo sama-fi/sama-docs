@@ -1,23 +1,51 @@
 # Introduction
 
-SAMA lets you swap tokenized stocks and rebalance your portfolio on Solana. It matches orders from wallets that want to trade in opposite directions.
+Don't swap alone. SAMA lets you swap tokenized stocks and rebalance your portfolio on Solana by matching you with wallets that want the opposite trade.
 
-## How SAMA works
+## Don't swap alone
 
-Suppose you want to exchange Apple tokens for NVIDIA tokens. Another wallet wants to make the opposite trade. SAMA groups both orders into a **round** and looks for a match at a common reference price.
+Most swaps are made alone: you meet a pool, and you pay its spread and price impact. But somewhere on the same chain another wallet is often making the opposite trade, and neither of you ever learns the other existed. SAMA brings you together. You trade with each other first, at one fair reference price, and only what stays unmatched goes to a market. That is the tagline, and it is also the design.
 
-If the amounts and minimums line up, the Solana program can settle the trade. A third wallet can also complete a loop when there’s no direct match. Learn [how matching works](/matching/).
+## What SAMA does
+
+Suppose you want to exchange Apple tokens for NVIDIA tokens. Another wallet wants the opposite trade. SAMA collects both orders in a short **round**, looks for a match at one shared reference price, and lets the Solana program move the tokens directly between the two wallets. Your tokens never sit in a SAMA vault.
+
+When no two orders are exact opposites, a third wallet can close a loop. A **ring** of two to four wallets settles in one atomic transaction. Learn [how matching works](/matching/), or read [why SAMA exists](/why-sama/).
+
+## What you can do
+
+| I want to... | Use |
+| --- | --- |
+| Look up a token, its chart, figures and news | [Markets](/markets/) |
+| Exchange one token for another | [Swap](/swap/) |
+| Keep my portfolio near a target mix | [Rebalance](/rebalance/) |
+| Ask questions and get prices, indicators and news | [Smart advice](/smart-advice/) |
+| See who trades which pair | [Circles](/circles/) |
+| Check what happened to my orders | [Activity and Explorer](/activity/) |
+| Finish the part of an order nobody matched | [Leftovers](/leftovers/) |
 
 ## Swap or rebalance?
 
 Use [Swap](/swap/) when you know what to sell and what to receive. You choose the pair, check the minimum and sign one order.
 
-Use [Rebalance](/rebalance/) when you have a portfolio mix in mind. SAMA compares your holdings with your target and proposes orders to close the gaps. You approve each order separately.
+Use [Rebalance](/rebalance/) when you have a portfolio mix in mind. SAMA compares your holdings with your target, waits until a holding leaves its band, and then proposes orders to close the gaps. You approve each order separately.
 
-## Try SAMA on Devnet
+## What SAMA promises
 
-The guides use Solana Devnet. The tokens in this environment have no real value. Start with the [quickstart](/quickstart/) to connect a test wallet, request tokens and follow your first order.
+- **Non-custodial.** Tokens stay in your wallet.
+- **Your minimum holds.** The program rejects any settlement that gives you less.
+- **You sign every order.** Nothing trades for you, including the AI.
+- **No invented numbers.** Prices come from CoinGecko, results come from Solana, and nothing is estimated and shown as a result.
 
-## Build with SAMA
+Read the full list, and what you still trust, in the [security model](/security/).
 
-[Run the frontend locally](/setup/) or start with the [API reference](/api/) to inspect available assets and the current round. You can [query the indexer](/indexer/) without connecting a wallet.
+## Where SAMA is today
+
+The guides describe **Solana Devnet**. The tokens there have no real value, test agents provide most of the activity, and the settlement program has not been audited. Read [Limits and honest status](/limitations/) before relying on any figure.
+
+## Next steps
+
+1. Follow the [quickstart](/quickstart/) to connect a wallet, claim test tokens and follow your first order.
+2. Read [Wallet and faucet](/wallet/) if a balance does not show up.
+3. Build on SAMA: [run the frontend locally](/setup/), read the [architecture](/architecture/), or call the [API](/api/) and [indexer](/indexer/) without a wallet.
+4. Use the [brand kit](/brand/) for logos and colours.

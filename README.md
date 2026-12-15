@@ -1,6 +1,6 @@
 # SAMA Docs
 
-English guides for SAMA users and developers. This independent Next.js site builds from Markdown and ships as static files. Reading and searching the docs requires no wallet, API keys or running backend.
+**Don't swap alone.** English guides for SAMA users and developers. This independent Next.js site builds from Markdown and ships as static files. Reading and searching the docs requires no wallet, API keys or running backend.
 
 ## Local development
 
@@ -41,4 +41,26 @@ Run `pnpm build` and publish `out/` at the root of a static host. Enable directo
 
 ## Content scope
 
-The guides cover the SAMA Devnet frontend. AI Circle matching appears in revision `c9d00b8`, and the Home trading volume summary appears in `1fadbcd`. These features are available in different builds. Check the source modules for orders, rebalance, Circles and the indexer when updating the examples. The API pages cover read endpoints. They make no live requests from the docs site.
+The guides cover the SAMA Devnet app, its protocol and its APIs, in eight groups:
+
+| Group | Pages |
+| --- | --- |
+| Getting started | Introduction, Why SAMA, Quickstart, Wallet |
+| Using SAMA | Markets, Swap, Rebalance, Smart advice, Circles, Activity |
+| Concepts | Matching, Rounds, Orders, Settlement, Leftovers, Assets |
+| Security | Security model, Verification |
+| Developers | Architecture, Local setup, API, Indexer, Program, Signing |
+| Reference | Glossary, FAQ, Limits |
+| Brand | Brand kit with logo downloads, colours and typography |
+| Support | Get help |
+
+Facts in the guides come from the source and the live API, not from memory. When you change behaviour in the app, the program or the API, update the matching guide in the same change. Keep these rules:
+
+- Say Devnet, test agents and not audited wherever they apply. Never present test volume as organic demand.
+- Do not state a price, return, saving or address that you did not read from a source.
+- Say agent, not bot.
+- Link to guides with root-relative paths ending in a slash. Link to headings of any level; the link test resolves `##` and `###` ids.
+
+The brand files in `public/brand` are copied from the SAMA brand kit and match the app's `public/brand`. The brand colours come from the app's design tokens. Update both when the brand changes.
+
+The API pages cover the endpoints the app uses. They make no live requests from the docs site.

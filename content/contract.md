@@ -1,0 +1,92 @@
+# Program
+
+The on-chain side of SAMA: an Anchor program with a small set of accounts and fifteen instructions. This is a reference for builders and reviewers.
+
+## Deployment
+
+| Item | Value |
+| --- | --- |
+| Cluster | Solana Devnet |
+| Program id | `DS2jsGXHzJGdovHDCzMBjDeNY3UHBX9jA9icwxjiLTxm` |
+| Framework | Anchor |
+
+The program is a Devnet deployment with no external audit. Read [Security model](/security/) before building on it. Mainnet needs its own deployment.
+
+## Accounts
+
+| Account | Seed | Holds |
+| --- | --- | --- |
+| `Config` | `config` | Admin, keeper and matcher keys, pause flag, next round number, window length, price max age, guard bands and the per-order value limit. |
+| `Asset` | `asset` + mint | A registered mint: decimals, token program, paused flag. |
+| `Batch` | `batch` + round number | A round: state, open and close times, order and ring counts. |
+| `PriceSnapshot` | `price` + round number | Up to 16 prices (USD per whole token, 8 decimals), when they were posted and whether the stock market was open. |
+| `UserState` | `user` + owner | How many orders a wallet placed and when the last one was. |
+| `Order` | `order` + owner + nonce | Owner, round, sell mint and amount, filled and received totals, commitment, expiry and status. |
+| `auth` PDA | `auth` | The delegate that owners approve. It holds no data. |
+
+An order's status is `Open` or `Filled`. A round's state is `Open`, `Sealed`, `Priced`, `Rejected`, `Settling` or `Settled`.
+
+## Instructions
+
+| Instruction | Who | What it does |
+| --- | --- | --- |
+| `initialize` | Admin | Creates the config. |
+| `update_config` | Admin | Changes limits, guard bands and the window. |
+| `set_pause` | Admin | Pauses or resumes the protocol. |
+| `register_asset` | Admin | Registers a mint, refusing unsafe extensions. |
+| `set_asset_paused` | Admin | Pauses one asset. |
+| `open_batch` | Keeper | Opens a new round. |
+| `seal_batch` | Keeper | Closes the window. Cannot run before the window ends. |
+| `post_prices` | Keeper | Stores the price snapshot and whether the market is open. |
+| `reject_batch` | Keeper | Rejects a round that cannot settle safely. |
+| `finalize_batch` | Keeper | Marks the round settled. |
+| `place_order` | Owner | Creates an order with a commitment and approves the sell amount to `auth`. |
+| `cancel_order` | Owner | Closes an order while its round is open and lowers the approval. |
+| `expire_order` | Owner | Closes an order whose round has ended or that is past its expiry. |
+| `settle_ring` | Matcher | Settles two to four orders atomically. |
+| `mark_routed` | Matcher | Records a remainder that was swapped on a market. |
+
+## Events
+
+The program emits events that the indexer reads: `BatchOpened`, `BatchSealed`, `BatchPriced`, `BatchRejected`, `BatchSettled`, `OrderPlaced`, `OrderCancelled` (with a reason: cancelled, expired, or round closed), `RingSettled` and `OrderRouted`.
+
+`RingSettled` lists the order addresses and, for each, the amount given and the amount received.
+
+## The commitment
+
+```text
+commitment = sha256(owner || nonce_le_u64 || buy_mint || min_receive_le_u64 || salt)
+```
+
+`salt` is 32 random bytes that stay with you and the resolver. `nonce` is unique per order. The same function runs in Rust (`sama-core`), in the backend and in the TypeScript SDK, and shared test vectors pin its output.
+
+## Errors
+
+| Error | Meaning |
+| --- | --- |
+| `BatchNotOpen`, `BadBatchState` | The round is not in the right state for the step. |
+| `PriceStale` | The price snapshot is older than the maximum age. |
+| `PriceOutOfBand` | The exchange is outside the guard band. |
+| `CommitmentMismatch` | The revealed details do not hash to the commitment. |
+| `BelowMinimum` | A leg gives its owner less than the minimum. |
+| `OrderTooLarge` | A leg exceeds the per-order value limit. |
+| `Paused` | The protocol or the asset is paused. |
+| `BadRing`, `Overfill`, `BadAccounts` | The ring is malformed, sells more than the order holds, or has the wrong accounts. |
+| `NotApproved` | The token account has no approval for the program's authority, or it is too small. |
+| `UnsupportedMint`, `AssetNotRegistered` | The asset is not registered or has an unsupported extension. |
+| `BadExpiry`, `ZeroAmount`, `BadOrder`, `NotClosable`, `BadPrices`, `TooEarly`, `BatchOverlap`, `Unauthorized`, `BadTokenAccount`, `Math` | Input or state errors. |
+
+## The ring check in detail
+
+`sama-core` is a plain Rust crate with no Solana types, so the backend runs the same arithmetic before it submits. For each leg it computes the amount the next owner must receive at the snapshot prices and checks it against:
+
+- the leg's remaining amount (no overfill),
+- the order's minimum, scaled for the part being sold and rounded up,
+- the guard band, and
+- the per-order value limit.
+
+## Reading the program
+
+- Source: `sama-contract/programs/sama` (accounts, instructions, events, errors) and `sama-contract/crates/sama-core` (arithmetic).
+- The IDL is generated by `scripts/build-idl.mjs`.
+- Tests: `cargo test -p sama-core` covers the arithmetic, including a 20,000-case property test and the shared vectors.

@@ -239,3 +239,38 @@ dialog::backdrop { background: var(--scrim); }
   .drawer[open], .finder[open], .page-action-menu { animation: none; }
   .page-actions-toggle svg { transition: none; }
 }
+
+/* Long-form guides: sub-headings, bullet lists and callouts. A callout is a blockquote that starts with **Note**, **Tip** or **Warning**. */
+.prose h3 { color: var(--ink); font-size: 19px; line-height: 1.4; margin: 28px 0 9px; font-weight: 620; letter-spacing: -.028em; scroll-margin-top: calc(var(--height) + 25px); }
+.prose h3 a:hover::after { content: " #"; color: var(--orange); }
+.prose ul { padding-left: 1.4em; margin-block: 12px; }
+.prose ul > li::marker { color: var(--muted); }
+.prose h2 + p, .prose h3 + p { margin-top: 0; }
+.prose blockquote { margin: 20px 0; padding: 14px 18px; background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--orange); border-radius: 12px; font-size: 15px; line-height: 1.7; }
+.prose blockquote p + p { margin-top: 8px; }
+.prose blockquote strong:first-child { color: var(--orange); }
+.prose hr { border: 0; border-top: 1px solid var(--line); margin: 34px 0; }
+
+/* Brand page */
+.prose .logo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; margin: 18px 0; }
+.prose .logo-card { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--surface); }
+.prose .logo-card .stage { display: grid; place-items: center; min-height: 112px; padding: 20px; background: #fff; }
+.prose .logo-card .stage.dark { background: #0a0a0a; }
+.prose .logo-card .stage.orange { background: #ff4a17; }
+.prose .logo-card img { max-width: 100%; max-height: 64px; width: auto; height: auto; }
+.prose .logo-card .stage.tall img { max-height: 96px; }
+.prose .logo-card .meta { display: flex; justify-content: space-between; gap: 8px; align-items: center; padding: 10px 12px; font-size: 13px; line-height: 1.4; border-top: 1px solid var(--line); }
+.prose .logo-card .meta b { color: var(--ink); font-weight: 580; }
+.prose .logo-card .meta a { color: var(--orange); font-weight: 560; white-space: nowrap; }
+.prose .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin: 18px 0; }
+.prose .swatch { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--surface); font-size: 13px; line-height: 1.45; }
+.prose .swatch i { display: block; height: 64px; }
+.prose .swatch span { display: block; padding: 9px 11px 10px; }
+.prose .swatch b { display: block; color: var(--ink); font-weight: 580; }
+.prose .swatch code { background: none; border: 0; padding: 0; font-size: 12px; }
+.prose .type-specimen { border: 1px solid var(--line); border-radius: 14px; padding: 20px 22px; background: var(--surface); margin: 18px 0; }
+.prose .type-specimen div { color: var(--ink); letter-spacing: -.03em; }
+.prose .type-specimen small { display: block; color: var(--muted); margin-top: 6px; font-size: 13px; }
+.prose .clearspace { display: grid; place-items: center; margin: 18px 0; padding: 28px; border: 1px dashed var(--line); border-radius: 14px; background: #fff; }
+.prose .clearspace div { padding: 28px; outline: 1px dashed #ff4a17; }
+.prose .clearspace img { display: block; height: 40px; width: auto; }
